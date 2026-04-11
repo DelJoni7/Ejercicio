@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercicio Mini Lista</title>
+
+    <link rel="stylesheet" href="CSS/style.css">
+
+    <script src="https://code.jquery.com/jquery-4.0.0.js"
+        integrity="sha256-9fsHeVnKBvqh3FB2HYu7g2xseAZ5MlN6Kz/qnkASV8U=" crossorigin="anonymous"></script>
+
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.3.7/css/dataTables.dataTables.min.css">
+
+    <script src="https://cdn.datatables.net/2.3.7/js/dataTables.min.js"></script>
+</head>
+
+<body>
+
+    <div id="ocultar">
+        <div class="div2">
+            <button id="oc"> Ocultar todo</button>
+        </div>
+        <div class="div1">
+            <label for="userID">UserID:</label>
+            <input type="text" id="userID" class="margin">
+            <label for="id">ID:</label>
+            <input type="text" id="id" class="margin">
+            <label for="title">Title:</label>
+            <input type="text" id="title" class="margin">
+            <label for="completed">Completed:</label>
+            <input type="text" id="completed" class="margin">
+
+        </div>
+
+        <div class="div2">
+            <button id="agregar"> Agregar </button>
+        </div>
+
+        <div class="div3">
+            <button id="API"> Visualizar Datos (API) </button>
+        </div>
+
+        <table id="tabla">
+            <thead>
+                <tr>
+                    <th>
+                        UserID
+                    </th>
+                    <th>
+                        ID
+                    </th>
+                    <th>
+                        Tittle
+                    </th>
+                    <th>
+                        Completed
+                    </th>
+                    <th>
+                        Accion
+                    </th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+    <div class="div2">
+        <button id="mo"> Mostrar todo</button>
+    </div>
+    <script>
+        $("#tabla").DataTable({
+        });
+
+        $(document).ready(function () {
+            $("#API").click(function () {
+                $.ajax({
+                    url: "https://jsonplaceholder.typicode.com/todos",
+                    method: "GET",
+                    success: function (data) {
+                        let DatosHTML = "";
+                        data.forEach(function (todos) {
+                            DatosHTML += "<tr><td>" + todos.userId + "</td><td>" + todos.id + "</td><td>" + todos.title + "</td><td>" + todos.completed + "</td><td>" + "<button disabled> Desacivado </button>" + "</td></tr>";
+                        });
+
+                        $("#tabla tbody").html(DatosHTML);
+                    }
+                })
+            })
+        })
+
+        $(document).ready(function () {
+            let table = $("#tabla").DataTable();
+            $("#agregar").click(function () {
+                table.row.add([
+                    $("#userID").val(),
+                    $("#id").val(),
+                    $("#title").val(),
+                    $("#completed").val(),
+                    "<button class='eliminar'>Eliminar</button>"
+                ]).draw();
+            })
+            $(document).on("click", ".eliminar", function () {
+                let tabla = $('#tabla').DataTable();
+                tabla.row($(this).parents('tr')).remove().draw();
+            });
+        });
+
+        $(document).ready(function () {
+            $("#oc").click(function () {
+                $("#ocultar").animate({
+                    height: 'toggle'
+                });
+            });
+        });
+
+        $(document).ready(function () {
+            $("#mo").click(function () {
+                $("#ocultar").animate({
+                    height: 'show'
+                });
+            });
+        });
+    </script>
+
+</body>
+
+</html>
